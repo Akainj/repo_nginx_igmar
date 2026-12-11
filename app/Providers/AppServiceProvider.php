@@ -5,6 +5,8 @@ namespace App\Providers;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Session;
+use App\Sesiones\SesionReplica;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -24,6 +26,13 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        Session::extend('database', fn ($app) => new SesionReplica(
+            $app['db']->connection(config('session.connection')),
+            config('session.table'),
+            config('session.lifetime'),
+            $app,
+        ));
     }
 
     protected function configureDefaults(): void
